@@ -5,6 +5,7 @@ import pytest
 
 from obdii.parsers.pids import SupportedPIDS, EnumeratedPIDS
 
+
 @pytest.mark.parametrize(
     ("base_pid, parsed_data, expected, expected_exc"),
     # e.g.
@@ -17,14 +18,14 @@ from obdii.parsers.pids import SupportedPIDS, EnumeratedPIDS
     ],
     ids=["empty", "wiki_example", "multiple_rows"],
 )
-def test_supported_pids(base_pid, parsed_data, expected, expected_exc):
+def test_supported_pids(context,base_pid, parsed_data, expected, expected_exc):
     """Test SupportedPIDS parses bit patterns correctly."""
     sp = SupportedPIDS(base_pid)
     if expected_exc:
         with pytest.raises(expected_exc):
-            sp(parsed_data)
+            sp(context, parsed_data)
     else:
-        result = sp(parsed_data)
+        result = sp(context, parsed_data)
         assert result == expected
 
 @pytest.mark.parametrize(
@@ -58,8 +59,8 @@ def test_supported_pids(base_pid, parsed_data, expected, expected_exc):
     ],
     ids=["single_off", "single_on", "both_values", "sparse_keys", "extreme_keys"],
 )
-def test_enumerated_pids(mapping, parsed_data, expected):
+def test_enumerated_pids(context, mapping, parsed_data, expected):
     """Test EnumeratedPIDS maps values to descriptions."""
     ep = EnumeratedPIDS(mapping)
-    result = ep(parsed_data)
+    result = ep(context, parsed_data)
     assert result == expected

@@ -3,6 +3,8 @@ from __future__ import annotations
 from enum import Enum
 from typing import Any, List
 
+from ..response import Context
+
 _CATEGORY_BITS = {
     0b00: 'P',
     0b01: 'C',
@@ -123,7 +125,7 @@ class DTC:
         return cls(f"{category}{number:04X}")
 
     @staticmethod
-    def parse(unparsed: List[int]) -> List[DTC]:
+    def parse(context: Context, unparsed: List[int]) -> List[DTC]:
         """
         Parse a raw Mode 03 CAN payload into a list of DTCs.
 
@@ -135,8 +137,10 @@ class DTC:
 
         Parameters
         ----------
+        context: Context
+            The context of the query the response belongs to.
         unparsed: List[int]
-            The data to evaluate the formula against.
+            The raw response payload to parse.
         """
         data_len = len(unparsed)
         if not data_len:
