@@ -20,13 +20,13 @@ class Mode(BaseEnum):
     CLEAR_DTC = 0x04
     """Clear/reset DTCs (Diagnostic Trouble Codes)"""
     O2_SENSOR = 0x05
-    """Request oxygen sensor monitoring test results"""
-    PENDING_DTC = 0x06
-    """Request DTCs (Diagnostic Trouble Codes) pending"""
-    CONTROL_MODULE = 0x07
-    """Request control module information"""
-    O2_SENSOR_TEST = 0x08
-    """Request oxygen sensor test results"""
+    """Request oxygen sensor monitoring test results (non-CAN only)"""
+    TEST_RESULTS = 0x06
+    """Request on-board monitoring test results for specific monitored systems"""
+    PENDING_DTC = 0x07
+    """Request pending DTCs (Diagnostic Trouble Codes) detected during the current or last driving cycle"""
+    CONTROL_COMPONENT = 0x08
+    """Control operation of an on-board component"""
     VEHICLE_INFO = 0x09
     """Request vehicle information"""
     PERMANENT_DTC = 0x0A
