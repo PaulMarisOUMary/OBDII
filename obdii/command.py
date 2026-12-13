@@ -2,10 +2,24 @@ from __future__ import annotations
 
 from copy import deepcopy
 from re import Match, Pattern, compile
-from typing import Any, Callable, ClassVar, Dict, Generic, Optional, Tuple, Union
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Callable,
+    ClassVar,
+    Dict,
+    Generic,
+    List,
+    Optional,
+    Tuple,
+    Union,
+)
 
 from .basetypes import MISSING, OneOrMany, Real, T
 from .mode import Mode
+
+if TYPE_CHECKING:
+    from .response import Context
 
 
 class Template:
@@ -147,7 +161,7 @@ class Command(Generic[T]):
         min_values: Optional[OneOrMany[Real]] = MISSING,
         max_values: Optional[OneOrMany[Real]] = MISSING,
         units: Optional[OneOrMany[str]] = MISSING,
-        resolver: Optional[Callable[..., T]] = MISSING,
+        resolver: Optional[Callable[[Context, List[int]], T]] = MISSING,
     ) -> None:
         """
         Initialize a Command instance.
@@ -158,16 +172,16 @@ class Command(Generic[T]):
             Command mode to be used.
         pid: Union[:class:`Template`, :class:`int`, :class:`str`]
             Command PID (Parameter Identifier) to be used.
-        expected_bytes: OneOrMany[int]
+        expected_bytes: OneOrMany[:class:`int`]
             The number of bytes expected in the response.
         min_values: Optional[OneOrMany[Real]]
             Minimum valid values for the command's parameters.
         max_values: Optional[OneOrMany[Real]]
             Maximum valid values for the command's parameters.
-        units: Optional[OneOrMany[str]]
+        units: Optional[OneOrMany[:class:`str`]]
             The units for the command's response.
-        resolver: Optional[Callable]
-            A resolver function for custom response handling.
+        resolver: Optional[Callable[[Context, List[:class:`int`]], T]]
+            A callable receiving the query context and the unparsed response data, and returning the resolved value.
         """
         self.mode = Mode.get_from(mode, default=mode)
         self.pid = pid

@@ -1,5 +1,7 @@
 from typing import Any, Dict, Iterable, List, Tuple, Union
 
+from ..response import Context
+
 
 class SupportedPIDS:
     """
@@ -19,7 +21,7 @@ class SupportedPIDS:
         # 1011 1110 0001 1111 1010 1000 0001 0011
 
         supported_pids = SupportedPIDS(0x01)
-        result = supported_pids(unparsed)
+        result = supported_pids(context, unparsed)
 
         >>> result
         [0x01, 0x03, 0x04, 0x05, 0x06, 0x07, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x13, 0x15, 0x1C, 0x1F, 0x20]
@@ -36,14 +38,16 @@ class SupportedPIDS:
         """
         self.base_pid = base_pid
 
-    def __call__(self, unparsed: List[int]) -> List[int]:
+    def __call__(self, context: Context, unparsed: List[int]) -> List[int]:
         """
         Parse supported PIDs from the response data.
 
         Parameters
         ----------
+        context: Context
+            The context of the query the response belongs to. Not used by this parser.
         unparsed: List[int]
-            The data to parse.
+            The 4 response data bytes.
 
         Returns
         -------
@@ -64,7 +68,7 @@ class SupportedPIDS:
 
 class EnumeratedPIDS:
     """
-    Map parsed data bytes to enumerated values.
+    Map the response data bytes to enumerated values.
 
     Example
     -------
@@ -82,7 +86,7 @@ class EnumeratedPIDS:
                 16: "Closed loop, using at least one oxygen sensor but there is a fault in the feedback system",
             }
         )
-        result = fuel_system_status(unparsed)
+        result = fuel_system_status(context, unparsed)
 
         >>> result
         [(0, "The motor is off"), (0, "The motor is off")]
@@ -113,14 +117,16 @@ class EnumeratedPIDS:
 
         return extended
 
-    def __call__(self, unparsed: List[int]) -> List[Tuple[int, Any]]:
+    def __call__(self, context: Context, unparsed: List[int]) -> List[Tuple[int, Any]]:
         """
-        Map parsed data bytes to enumerated values.
+        Map the response data bytes to enumerated values.
 
         Parameters
         ----------
+        context: Context
+            The context of the query the response belongs to. Not used by this parser.
         unparsed: List[int]
-            The data to map.
+            The response data bytes to map.
 
         Returns
         -------

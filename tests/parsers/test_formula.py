@@ -53,9 +53,9 @@ def test_safe_evaluator(expression, variables, expected):
         "mix_add", "mix_sub", "mix_mul", "mix_div",
     ],
 )
-def test_formula(expression, parsed, expected):
+def test_formula(context, expression, parsed, expected):
     fn = Formula(expression)
-    result = fn(parsed)
+    result = fn(context, parsed)
     assert result == expected
 
 
@@ -75,16 +75,16 @@ def test_formula(expression, parsed, expected):
     ],
     ids=["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "var_only"],
 )
-def test_formula_with_parentheses(expression, parsed, expected):
+def test_formula_with_parentheses(context, expression, parsed, expected):
     fn = Formula(expression)
-    result = fn(parsed)
+    result = fn(context, parsed)
     assert result == expected
 
 
-def test_formula_invalid_input():
+def test_formula_invalid_input(context):
     fn = Formula("a + b")
     with pytest.raises(ValueError):
-        fn([])
+        fn(context, [])
 
 
 @pytest.mark.parametrize(
@@ -117,11 +117,11 @@ def test_formula_invalid_input():
         "single_c",
     ],
 )
-def test_multi_formula(expressions, parsed, expected, expected_exc):
+def test_multi_formula(context, expressions, parsed, expected, expected_exc):
     mf = MultiFormula(*expressions)
     if expected_exc:
         with pytest.raises(expected_exc):
-            _ = mf(parsed)
+            _ = mf(context, parsed)
         return
-    result = mf(parsed)
+    result = mf(context, parsed)
     assert result == expected

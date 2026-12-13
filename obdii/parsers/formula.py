@@ -24,6 +24,7 @@ from operator import add, floordiv, mod, mul, pow, sub, truediv, xor
 from typing import Any, Callable, ClassVar, Dict, List, NoReturn, Type
 
 from ..basetypes import Real
+from ..response import Context
 
 
 class SafeEvaluator(NodeVisitor):
@@ -84,7 +85,7 @@ class Formula:
         unparsed = [11, 64]
 
         formula = Formula("(256*A+B)/4")
-        result = formula(unparsed)
+        result = formula(context, unparsed)
         # (256 * 11 + 64)/4
 
         >>> result
@@ -104,14 +105,21 @@ class Formula:
 
         self.parsed_expr = parse(self.expression, mode="eval")
 
-    def __call__(self, unparsed: List[int]) -> Real:
+    def __call__(self, context: Context, unparsed: List[int]) -> Real:
         """
-        Evaluate the formula on the given unparsed.
+        Evaluate the formula against the response data.
 
         Parameters
         ----------
+        context: Context
+            The context of the query the response belongs to. Not used by this parser.
         unparsed: List[int]
-            The data to evaluate the formula against.
+            The response data to evaluate the formula against.
+
+        Returns
+        -------
+        Real
+            The result of the evaluated expression.
         """
         if not unparsed:
             raise ValueError(
@@ -140,7 +148,7 @@ class MultiFormula:
         unparsed = [143, 125, 149, 128, 111]
 
         engine_torque = MultiFormula("A-125", "B-125", "C-125", "D-125", "E-125")
-        result = engine_torque(unparsed)
+        result = engine_torque(context, unparsed)
 
         >>> result
         [18, 0, 24, 3, -14]
@@ -157,13 +165,20 @@ class MultiFormula:
         """
         self.formulas = [Formula(expr) for expr in expressions]
 
-    def __call__(self, unparsed: List[int]) -> List[Real]:
+    def __call__(self, context: Context, unparsed: List[int]) -> List[Real]:
         """
         Evaluate all formulas on the given unparsed.
 
         Parameters
         ----------
+        context: Context
+            The context of the query the response belongs to. Not used by this parser.
         unparsed: List[int]
             The data to evaluate the formulas against.
+
+        Returns
+        -------
+        List[Real]
+            The result of each evaluated expression, in the order they were given.
         """
-        return [formula(unparsed) for formula in self.formulas]
+        return [formula(context, unparsed) for formula in self.formulas]

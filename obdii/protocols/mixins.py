@@ -82,18 +82,18 @@ class ParsingMixin(ParsingABC[FrameT], Generic[FrameT]):
                 if message is None:
                     message = _message
 
-        if not ecu_messages:
+        if message is None:
             _log.warning("No message could be reassembled.")
 
         value = None
         resolver = context.command.resolver
 
-        if resolver:
+        if resolver and message is not None:
             try:
-                value = resolver(message)
+                value = resolver(context, message)
             except Exception as e:  # noqa: BLE001
                 _log.error(
-                    f"Unexpected error during formula execution: {e}", exc_info=True
+                    f"Unexpected error during resolver execution: {e}", exc_info=True
                 )
                 value = None
 
