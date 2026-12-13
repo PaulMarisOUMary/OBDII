@@ -3,6 +3,7 @@ from __future__ import annotations
 from enum import Enum
 from typing import Any, List
 
+from ..protocols.protocol_can import CAN_PROTOCOLS
 from ..response import Context
 
 _CATEGORY_BITS = {
@@ -127,7 +128,17 @@ class DTC:
     @staticmethod
     def parse(context: Context, unparsed: List[int]) -> List[DTC]:
         """
-        Parse a raw Mode 03 CAN payload into a list of DTCs.
+        Parse a raw Mode 03 payload into a list of DTCs.
+
+        Non-CAN protocols.
+
+        .. code-block:: none
+
+            [0xC1, 0x58, 0x01, 0x96, 0x00, 0x00]
+              |_____|     |_____|     |_____|
+               DTC #1      DTC #2      padding (ignored)
+
+        CAN protocols prepends the number of DTCs.
 
         .. code-block:: none
 
@@ -141,16 +152,25 @@ class DTC:
             The context of the query the response belongs to.
         unparsed: List[int]
             The raw response payload to parse.
+
+        Returns
+        -------
+        List[DTC]
+            The DTCs found in the payload.
         """
         data_len = len(unparsed)
         if not data_len:
             return []
 
-        count = unparsed[0]
+        is_can = context.protocol in CAN_PROTOCOLS
+
+        start = 1 if is_can else 0
+        count = unparsed[0] if is_can else data_len // 2
+
         if count == 0:
             return []
 
-        expected_len = 1 + count * 2
+        expected_len = start + count * 2
         if data_len < expected_len:
             raise ValueError(
                 f"Payload too short, expected at least {expected_len} bytes for {count} DTCs, got {data_len}."
@@ -158,8 +178,10 @@ class DTC:
 
         dtcs = []
         for i in range(count):
-            offset = 1 + i * 2
+            offset = start + i * 2
             high, low = unparsed[offset], unparsed[offset + 1]
+            if high == 0 and low == 0:
+                continue
             dtcs.append(DTC.from_bytes(high, low))
 
         return dtcs
